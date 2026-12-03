@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8eee0">
-<title>Affreen & Abu | Wedding Invitation</title>
+<title>ABU & AFU | Wedding Invitation</title>
 <style>
 :root{--cream:#fff8ed;--gold:#b68a3d;--ink:#71342e;--rose:#d98d82}
 *{box-sizing:border-box}
@@ -29,9 +29,41 @@ header p{color:#8d6c55;line-height:1.7;margin:8px auto;max-width:540px}
 .btn:hover{background:#f4e7d2}
 footer{text-align:center;padding:28px 15px 38px;color:#a47d43;letter-spacing:.18em;font-size:12px}
 @media(max-width:760px){.pages{grid-template-columns:1fr;max-width:440px;gap:20px;margin-top:18px}.page{padding:7px}header{padding-top:32px}}
+
+/* Playful RSVP opening screen */
+.gate-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#fffaf2 0%,#f5e6d2 70%,#ead7bd 100%);transition:opacity .55s ease,visibility .55s ease}
+.gate-overlay.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.gate-card{width:min(560px,100%);min-height:360px;padding:48px 24px 38px;text-align:center;position:relative;overflow:hidden;background:rgba(255,253,248,.96);border:1px solid #d9bd8c;box-shadow:0 18px 60px #694b2b24;outline:1px solid #e9d9bd;outline-offset:-9px}
+.gate-card:before,.gate-card:after{content:'❀';position:absolute;color:#d9b77c;font-size:34px;opacity:.7}.gate-card:before{top:17px;left:22px}.gate-card:after{right:22px;bottom:12px}
+.gate-kicker{font:10px Arial,sans-serif;letter-spacing:.27em;text-transform:uppercase;color:#a17a3f;margin:0 0 17px}
+.gate-card h2{font-size:clamp(30px,7vw,44px);line-height:1.15;font-weight:400;color:#853d35;margin:0 auto 13px;max-width:430px}
+.gate-card p{font-size:16px;line-height:1.65;color:#806a59;margin:0 auto;max-width:390px}
+.gate-names{font-size:22px;color:#a17a3f;margin-top:19px;letter-spacing:.06em}
+.gate-buttons{position:relative;height:92px;max-width:390px;margin:23px auto 0}
+.gate-choice{position:absolute;top:15px;min-width:112px;padding:13px 25px;border:1px solid #b68a3d;background:#fffaf2;color:#805a2b;font:12px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:left .16s ease,top .16s ease,background .2s ease}
+#attendYes{left:22%;background:#9c7540;color:white}#attendYes:hover{background:#805d32}
+#attendNo{position:fixed;left:58%;top:68%;z-index:10001}
+@media(max-width:480px){.gate-card{padding:48px 18px 30px;min-height:345px}.gate-buttons{height:110px}.gate-choice{min-width:100px;padding:12px 20px}#attendYes{left:8%}}
+
 </style>
 </head>
 <body>
+
+<div class="gate-overlay" id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card" id="gateCard">
+    <div class="ornament">✦ ❧ ✦</div>
+    <p class="gate-kicker" style="margin-top:18px">A special invitation</p>
+    <h2 id="gateTitle">Welcoming you to celebrate our special day!</h2>
+    <p>Your presence would make our celebration even more special.</p>
+    <div class="gate-names">ABU <span style="color:#b68a3d">&amp;</span> AFU</div>
+    <div class="gate-buttons" id="gateButtons">
+      <button class="gate-choice" id="attendYes" type="button">Yes!</button>
+      <button class="gate-choice" id="attendNo" type="button" aria-label="No">No</button>
+    </div>
+    <p class="kicker" style="font:10px Arial,sans-serif;letter-spacing:.12em;margin-top:5px">27 December 2026 · Sunday</p>
+  </div>
+</div>
+
 <header>
   <div class="ornament">✦ ❧ ✦</div>
   <div class="kicker">You are cordially invited</div>
@@ -43,9 +75,9 @@ footer{text-align:center;padding:28px 15px 38px;color:#a47d43;letter-spacing:.18
 
 <main>
   <section class="pages" aria-label="Wedding invitation pages">
-    <figure class="page"><img src="affreen_abu_invitation_github/images/cover.webp" alt="Wedding invitation cover with Abu and Afu"></figure>
-    <figure class="page"><img src="affreen_abu_invitation_github/images/ceremony.webp" alt="Wedding ceremony information for Abubakkar Siddiq and Affreen Fathima"></figure>
-    <figure class="page"><img src="affreen_abu_invitation_github/images/schedule-venue.webp" alt="Wedding day schedule, reception venue and QR code"></figure>
+    <figure class="page"><img src="images/cover.webp" alt="Wedding invitation cover with Abu and Afu"></figure>
+    <figure class="page"><img src="images/ceremony.webp" alt="Wedding ceremony information for Abubakkar Siddiq and Affreen Fathima"></figure>
+    <figure class="page"><img src="images/schedule-venue.webp" alt="Wedding day schedule, reception venue and QR code"></figure>
   </section>
 
   <section class="details">
@@ -80,6 +112,56 @@ document.getElementById('share').addEventListener('click',async()=>{
   else if(navigator.clipboard){await navigator.clipboard.writeText(data.text+' '+data.url);alert('Invitation link copied!')}
   else{location.href='https://wa.me/?text='+encodeURIComponent(data.text+' '+data.url)}
 });
+
+// Playful RSVP gate: the No button can roam anywhere across the screen.
+const gate = document.getElementById('welcomeGate');
+const noButton = document.getElementById('attendNo');
+const yesButton = document.getElementById('attendYes');
+let lastMove = 0;
+function moveNoButton(){
+  const padding = 12;
+  const btn = noButton.getBoundingClientRect();
+  const maxX = Math.max(padding, window.innerWidth - btn.width - padding);
+  const maxY = Math.max(padding, window.innerHeight - btn.height - padding);
+  let x = padding, y = padding;
+  // Pick a new position anywhere in the visible browser window.
+  for(let i=0;i<30;i++){
+    x = padding + Math.random() * (maxX - padding);
+    y = padding + Math.random() * (maxY - padding);
+    const yes = yesButton.getBoundingClientRect();
+    const overlapsYes = x < yes.right + 24 && x + btn.width > yes.left - 24 &&
+                        y < yes.bottom + 24 && y + btn.height > yes.top - 24;
+    const currentDistance = Math.hypot(x - btn.left, y - btn.top);
+    if(!overlapsYes && currentDistance > 120) break;
+  }
+  noButton.style.left = x + 'px';
+  noButton.style.top = y + 'px';
+}
+// Start the No button away from the Yes button, then make it dodge nearby pointers.
+window.addEventListener('load', () => {
+  noButton.style.left = Math.max(12, window.innerWidth * 0.53) + 'px';
+  noButton.style.top = Math.max(12, window.innerHeight * 0.71) + 'px';
+});
+window.addEventListener('resize', moveNoButton);
+noButton.addEventListener('pointerenter', moveNoButton);
+noButton.addEventListener('pointerdown', event => { event.preventDefault(); moveNoButton(); });
+noButton.addEventListener('click', event => { event.preventDefault(); moveNoButton(); });
+window.addEventListener('pointermove', event => {
+  const now = Date.now();
+  if(now - lastMove < 90) return;
+  const r = noButton.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  if(Math.hypot(event.clientX-cx,event.clientY-cy) < 145){
+    lastMove = now;
+    moveNoButton();
+  }
+});
+noButton.addEventListener('touchstart', event => { event.preventDefault(); moveNoButton(); }, {passive:false});
+yesButton.addEventListener('click', function(){
+  gate.classList.add('is-hidden');
+  window.setTimeout(()=>gate.remove(),600);
+});
+
 </script>
 </body>
 </html>
